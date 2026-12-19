@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "triggercheck"
 version = "0.1.0"
-description = "Set-level trigger-collision check for installed agent skills (provisional name, not yet published)"
+description = "Set-level trigger-collision check for installed agent skills. Hard conflicts you can trust; suspect pairs as a candidate list."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="triggercheck logo">
+  <title>triggercheck</title>
+  <rect x="14" y="14" width="172" height="172" rx="20" fill="#B03A2E"/>
+  <rect x="26" y="26" width="148" height="148" rx="13" fill="none" stroke="#F7F0E1" stroke-width="3" opacity="0.85"/>
+  <g fill="none" stroke="#F7F0E1" stroke-linecap="round">
+    <path d="M84 48 C56 74 56 126 84 152" stroke-width="13"/>
+    <path d="M116 48 C144 74 144 126 116 152" stroke-width="13"/>
+    <path d="M100 62 L100 138" stroke-width="7" opacity="0.9"/>
+  </g>
+  <circle cx="100" cy="100" r="7" fill="#F7F0E1"/>
+</svg>

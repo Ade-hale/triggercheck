@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="triggercheck — Two skills. One trigger. Who answers?">
+  <title>triggercheck</title>
+  <rect width="1200" height="320" fill="#F7F0E1"/>
+  <g fill="none" stroke="#2B2B2B" stroke-linecap="round" opacity="0.07" transform="translate(930,20) scale(1.4)">
+    <path d="M84 48 C56 74 56 126 84 152" stroke-width="13"/>
+    <path d="M116 48 C144 74 144 126 116 152" stroke-width="13"/>
+    <path d="M100 62 L100 138" stroke-width="7"/>
+  </g>
+  <g transform="translate(70,60)">
+    <rect width="200" height="200" rx="20" fill="#B03A2E"/>
+    <rect x="12" y="12" width="176" height="176" rx="13" fill="none" stroke="#F7F0E1" stroke-width="3" opacity="0.85"/>
+    <g fill="none" stroke="#F7F0E1" stroke-linecap="round">
+      <path d="M84 48 C56 74 56 126 84 152" stroke-width="13"/>
+      <path d="M116 48 C144 74 144 126 116 152" stroke-width="13"/>
+      <path d="M100 62 L100 138" stroke-width="7" opacity="0.9"/>
+    </g>
+    <circle cx="100" cy="100" r="7" fill="#F7F0E1"/>
+  </g>
+  <text x="330" y="138" font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="bold" fill="#2B2B2B">trigger<tspan fill="#B03A2E">check</tspan></text>
+  <text x="334" y="196" font-family="Georgia, serif" font-size="32" font-style="italic" fill="#5A4A3A">Two skills. One trigger. Who answers?</text>
+  <text x="334" y="244" font-family="'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="28" fill="#5A4A3A">技能越装越多，别让它们抢同一句话。</text>
+  <rect x="334" y="266" width="120" height="5" fill="#B03A2E"/>
+</svg>

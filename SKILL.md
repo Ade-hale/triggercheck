@@ -6,7 +6,7 @@ description: Check whether installed agent skills fight over the same prompts. U
 # triggercheck
 
 Set-level trigger-collision check for installed agent skills.
-Provisional name, not published; run from a local checkout.
+Source install for now (not yet on PyPI); run from a local checkout or pip install .
 
 ## Run
 

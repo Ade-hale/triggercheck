@@ -1,4 +1,4 @@
-"""triggercheck (provisional name): set-level trigger-collision check
+"""triggercheck: set-level trigger-collision check
 for installed agent skills. Hard tier is trustworthy; suspect tier is
 a candidate list, not a verdict."""
 from .core import (analyze, classify_pair, discover_roots, enrich,

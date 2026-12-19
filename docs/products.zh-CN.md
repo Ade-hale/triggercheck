@@ -1,0 +1,92 @@
+# triggercheck 分产品安装与调用对照
+
+> English: [products.md](products.md) · 手册：[manual.zh-CN.md](manual.zh-CN.md)
+
+同一份 `SKILL.md` 契约，不同产品放的目录、触发方式、权限边界
+不同。这份对照把它们分清楚，避免把 A 产品的装法套到 B 产品上。
+
+## 现状声明（如实标注）
+
+- **PyPI 未发布**：现阶段源码安装（`pip install .` / `pipx
+  install .`），`uvx triggercheck` 还用不了。
+- **无各产品专用插件包**：Claude Code/Codex/DSH/Cursor 等都是
+  「放 SKILL.md + CLI 在 PATH」的通用接法，没有 marketplace
+  条目，不要按插件命令装。
+- 工具本身只读离线；下表「权限」指它在该产品里能做什么。
+
+## 总对照表
+
+| 产品 | 安装方式 | 调用/触发 | 配置位置 | 权限边界 |
+|---|---|---|---|---|
+| 通用 CLI | 源码 `pip install .` | 手动 `triggercheck scan [路径...]` | 命令行参数 / ignore 文件 | 只读扫描，不改任何文件 |
+| Claude Code | 仓库 `SKILL.md` 放 `~/.claude/skills/triggercheck/`，CLI 在 PATH（或改 SKILL.md 命令为 checkout 路径） | 用户问触发冲突时 agent 自动调用；也可手动 CLI | `~/.claude/skills` 自动发现 | agent 只读报告，未经批准不改 skill |
+| Codex | 同上放 `~/.codex/skills/triggercheck/` 或项目 `.codex/skills/` | 同上 | `~/.codex/skills` 自动发现 | 同上 |
+| DSH | 同上放 `~/.dsh/skills/triggercheck/` | 同上 | `~/.dsh/skills` 自动发现 | 同上；同名遮蔽 rank 顺序未核实，只报风险 |
+| Cursor | 仓库 `SKILL.md` 内容放入项目规则（如 `.cursor/rules/`），CLI 在 PATH | 对话里要求审计时 agent 调用 CLI | 显式传路径扫描，Cursor 目录不在自动发现内 | 只读报告 |
+| 通用 agents 目录 | 放 `~/.agents/skills/triggercheck/` | 同 Claude Code | `~/.agents/skills` 自动发现 | 只读报告 |
+| CI | 流水线里源码安装后跑 CLI | 每次提交/PR 自动（你自己的配置） | `--strict`、`--ignore`、`--json` | 退出码把关，不写仓库 |
+
+## 逐产品说明
+
+### 通用 CLI
+
+```sh
+git clone https://github.com/Ade-hale/triggercheck
+cd triggercheck && pip install .
+triggercheck scan --explain
+```
+
+触发：手动。配置：命令行参数与 ignore 文件。卸载：
+`pip uninstall triggercheck`。
+
+### Claude Code
+
+把仓库根目录 `SKILL.md` 复制到
+`~/.claude/skills/triggercheck/SKILL.md`，并保证
+`triggercheck` 命令在 PATH（或把 SKILL.md 里的命令改成
+checkout 路径 `python3 /path/to/triggercheck.py`）。之后问
+「为什么这个技能没触发/触发错了」时 agent 会自动跑扫描并
+按三级口径汇报。停用：删掉该目录。
+
+### Codex
+
+与 Claude Code 同一份 SKILL.md，目录换
+`~/.codex/skills/triggercheck/`（全局）或项目内
+`.codex/skills/triggercheck/`（随仓库走）。触发与权限同上。
+
+### DSH
+
+目录 `~/.dsh/skills/triggercheck/`。注意：DSH 同名技能的
+目录优先级（rank）未核实，报告对同名遮蔽只报风险、不报
+哪个生效。触发与权限同上。
+
+### Cursor
+
+Cursor 不在自动发现目录内：把 SKILL.md 的契约内容放进项目
+规则，扫描时显式传路径，例如
+`triggercheck scan ~/.cursor/skills --explain`（按你的实际
+技能目录调整）。不要假设它会自动发现。
+
+### 通用 agents 目录
+
+支持 `~/.agents/skills` 约定的运行时：放
+`~/.agents/skills/triggercheck/SKILL.md`，其余同 Claude Code。
+
+### CI
+
+```yaml
+- run: pip install git+https://github.com/Ade-hale/triggercheck
+- run: triggercheck scan ./skills --strict --json > report.json
+```
+
+退出码：0 无硬冲突、1 有硬冲突（`--strict` 含疑似等）、
+2 输入错误。只读，不需要写权限或 token。
+
+## 选择指南
+
+| 场景 | 装法 |
+|---|---|
+| 就想查一次自己装了什么 | 通用 CLI 手动扫 |
+| 经常在 agent 里问触发问题 | 对应产品的 SKILL.md 接法 |
+| 团队技能仓库把关 | CI + `--strict` + ignore 清单入库 |
+| 多个产品共用一套技能 | 各产品各放一份 SKILL.md，扫描时多路径一起传，同名遮蔽一并报 |

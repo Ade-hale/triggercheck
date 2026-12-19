@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""triggercheck (provisional name, not yet claimed on any registry).
+"""triggercheck.
 
 Set-level trigger-collision check for installed agent skills.
 
