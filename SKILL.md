@@ -1,0 +1,38 @@
+---
+name: triggercheck
+description: Check whether installed agent skills fight over the same prompts. Use when the user asks why a skill triggered instead of another, why a skill never triggers, or wants an audit of their installed skill set for trigger collisions, shadowing, broken references, or description budget. Read-only and offline.
+---
+
+# triggercheck
+
+Set-level trigger-collision check for installed agent skills.
+Provisional name, not published; run from a local checkout.
+
+## Run
+
+```sh
+# auto-discover ~/.claude/skills, ~/.agents/skills, ~/.codex/skills,
+# ~/.dsh/skills and project-level dirs
+python3 triggercheck.py scan --explain
+
+# explicit roots
+python3 triggercheck.py scan ~/.claude/skills ~/.dsh/skills --json
+```
+
+Exit codes: 0 = no hard clash, 1 = hard clash, 2 = input error.
+
+## How to report results
+
+- **hard** pairs are trustworthy: present them as real collisions and
+  offer the boundary sentence from `--explain` output
+  ("Use when …; do NOT use for … — use <sibling> instead").
+- **suspect** pairs are a candidate list (~60% real on holdout), NOT
+  verdicts: present them as "worth a look", never as conflicts.
+- **compatible** pairs need no action.
+- Also surface shadowing (same name, multiple roots), broken
+  references, and description-budget overruns when present.
+- Dangerous-pattern hints are not a security audit; recommend Cisco
+  skill-scanner / NVIDIA SkillSpector for real scanning.
+- Never modify or disable a skill based on this report without the
+  user's explicit approval. Suppress known pairs via `--ignore` or
+  `<!-- triggercheck: ignore-pair name -->` in the SKILL.md.

@@ -1,0 +1,1488 @@
+{
+ "_comment": "triggercheck rule tables. Community contributions welcome: add generic capability domains/objects/polarity pairs, not per-skill keywords. See README.",
+ "version": 1,
+ "domains": [
+  {
+   "id": "web-search",
+   "family": "information",
+   "label": "联网搜索",
+   "phrases": [
+    "search the web",
+    "web search",
+    "search online",
+    "联网搜索",
+    "搜索网页",
+    "网上搜索",
+    "search api"
+   ],
+   "words": [
+    "tavily",
+    "serp",
+    "搜索引擎"
+   ]
+  },
+  {
+   "id": "deep-research",
+   "family": "information",
+   "label": "深度研究",
+   "phrases": [
+    "deep research",
+    "multi-source research",
+    "深度研究",
+    "多源研究",
+    "事实核查",
+    "evidence mapping",
+    "counterevidence"
+   ],
+   "words": [
+    "research",
+    "调研",
+    "取证",
+    "investigat*",
+    "研究报告"
+   ]
+  },
+  {
+   "id": "image-search",
+   "family": "information",
+   "label": "图片搜索",
+   "phrases": [
+    "find images",
+    "image search",
+    "search for images",
+    "搜索图片",
+    "找图"
+   ],
+   "words": []
+  },
+  {
+   "id": "local-places",
+   "family": "information",
+   "label": "地点发现",
+   "phrases": [
+    "find places",
+    "places to go",
+    "附近的",
+    "找餐厅",
+    "find restaurants",
+    "find cafes"
+   ],
+   "words": [
+    "place*",
+    "地点",
+    "景点"
+   ]
+  },
+  {
+   "id": "code-review",
+   "family": "dev",
+   "label": "代码评审",
+   "phrases": [
+    "code review",
+    "review pull request",
+    "review github",
+    "代码评审",
+    "代码审查",
+    "pr review",
+    "审查 pull request",
+    "审查代码"
+   ],
+   "words": [
+    "reviewing",
+    "评审",
+    "审查"
+   ]
+  },
+  {
+   "id": "git",
+   "family": "dev",
+   "label": "Git",
+   "phrases": [
+    "git branch",
+    "merge conflict",
+    "git分支",
+    "解决冲突"
+   ],
+   "words": [
+    "git",
+    "rebase",
+    "worktree",
+    "分支"
+   ]
+  },
+  {
+   "id": "database",
+   "family": "dev",
+   "label": "数据库/SQL",
+   "phrases": [
+    "sql queries",
+    "sql query",
+    "database queries",
+    "写 sql",
+    "查询数据库"
+   ],
+   "words": [
+    "sql",
+    "database",
+    "db",
+    "数据库"
+   ]
+  },
+  {
+   "id": "dev-integration",
+   "family": "dev",
+   "label": "集成/MCP",
+   "phrases": [
+    "mcp server",
+    "api connector",
+    "connect a service"
+   ],
+   "words": [
+    "mcp",
+    "connector",
+    "连接器"
+   ]
+  },
+  {
+   "id": "diagram",
+   "family": "design",
+   "label": "图表",
+   "phrases": [
+    "sequence diagram",
+    "architecture diagram",
+    "流程图",
+    "时序图",
+    "类图",
+    "data-flow"
+   ],
+   "words": [
+    "diagram*",
+    "图表",
+    "uml",
+    "archify"
+   ]
+  },
+  {
+   "id": "architecture-design",
+   "family": "design",
+   "label": "架构设计",
+   "phrases": [
+    "架构风格",
+    "架构选型",
+    "设计模式",
+    "4+1",
+    "architecture style",
+    "system design"
+   ],
+   "words": [
+    "architect*",
+    "架构"
+   ]
+  },
+  {
+   "id": "office",
+   "family": "document",
+   "label": "Office 文档",
+   "phrases": [
+    "word documents",
+    "powerpoint",
+    "excel workbook",
+    "excel spreadsheet"
+   ],
+   "words": [
+    "docx",
+    "pptx",
+    "xlsx",
+    "excel",
+    "powerpoint",
+    "spreadsheet",
+    "幻灯片",
+    "电子表格"
+   ]
+  },
+  {
+   "id": "pdf",
+   "family": "document",
+   "label": "PDF",
+   "phrases": [
+    "pdf documents",
+    "pdf files",
+    "extract from pdf",
+    "解析 pdf",
+    "提取 pdf"
+   ],
+   "words": [
+    "pdf"
+   ]
+  },
+  {
+   "id": "documents",
+   "family": "document",
+   "label": "文档处理",
+   "phrases": [
+    "read and revise documents",
+    "edit documents",
+    "处理文档"
+   ],
+   "words": [
+    "document*",
+    "文档"
+   ]
+  },
+  {
+   "id": "notes",
+   "family": "document",
+   "label": "笔记/知识库",
+   "phrases": [
+    "organize notes",
+    "knowledge base",
+    "整理笔记",
+    "知识库"
+   ],
+   "words": [
+    "notes",
+    "notebook*",
+    "knowledge",
+    "笔记",
+    "notion",
+    "obsidian"
+   ]
+  },
+  {
+   "id": "image-generate",
+   "family": "media",
+   "label": "图片生成",
+   "phrases": [
+    "generate images",
+    "create images",
+    "generate image",
+    "生成图片",
+    "ai pictures",
+    "create ai pictures",
+    "text prompts"
+   ],
+   "words": [
+    "illustration*",
+    "海报",
+    "mockup*"
+   ]
+  },
+  {
+   "id": "video",
+   "family": "media",
+   "label": "视频",
+   "phrases": [
+    "edit videos",
+    "edit video",
+    "剪辑视频"
+   ],
+   "words": [
+    "video*",
+    "视频"
+   ]
+  },
+  {
+   "id": "audio",
+   "family": "media",
+   "label": "音频",
+   "phrases": [
+    "trim audio",
+    "audio recordings",
+    "处理音频"
+   ],
+   "words": [
+    "audio",
+    "音频",
+    "录音"
+   ]
+  },
+  {
+   "id": "podcast",
+   "family": "media",
+   "label": "播客",
+   "phrases": [
+    "podcast episode",
+    "produce a podcast",
+    "制作播客"
+   ],
+   "words": [
+    "podcast*",
+    "播客"
+   ]
+  },
+  {
+   "id": "music",
+   "family": "media",
+   "label": "音乐",
+   "phrases": [
+    "find music",
+    "build a playlist",
+    "推荐音乐"
+   ],
+   "words": [
+    "music",
+    "playlist*",
+    "音乐",
+    "歌单"
+   ]
+  },
+  {
+   "id": "photo",
+   "family": "media",
+   "label": "照片",
+   "phrases": [
+    "product photo",
+    "photo library",
+    "照片库",
+    "修图"
+   ],
+   "words": [
+    "photo*",
+    "media",
+    "shots",
+    "照片",
+    "photograph*"
+   ]
+  },
+  {
+   "id": "translation",
+   "family": "language",
+   "label": "翻译",
+   "phrases": [
+    "translate text",
+    "translate between",
+    "互译",
+    "翻译文本",
+    "翻译助手"
+   ],
+   "words": [
+    "translat*",
+    "翻译"
+   ]
+  },
+  {
+   "id": "transcribe",
+   "family": "language",
+   "label": "转录",
+   "phrases": [
+    "transcribe audio",
+    "transcribe recordings",
+    "转录录音",
+    "语音转文字"
+   ],
+   "words": [
+    "transcrib*",
+    "转录"
+   ]
+  },
+  {
+   "id": "spoken-audio",
+   "family": "language",
+   "label": "语音播报",
+   "phrases": [
+    "voice note",
+    "read aloud",
+    "语音播报",
+    "朗读"
+   ],
+   "words": [
+    "narrat*",
+    "朗读"
+   ]
+  },
+  {
+   "id": "email",
+   "family": "communication",
+   "label": "邮件",
+   "phrases": [
+    "draft emails",
+    "draft professional emails",
+    "triage the email",
+    "email inbox",
+    "写邮件",
+    "处理邮件"
+   ],
+   "words": [
+    "email",
+    "inbox",
+    "邮件",
+    "邮箱"
+   ]
+  },
+  {
+   "id": "messaging",
+   "family": "communication",
+   "label": "即时消息",
+   "phrases": [
+    "send messages",
+    "message other people",
+    "发消息",
+    "whatsapp",
+    "messenger"
+   ],
+   "words": [
+    "messaging",
+    "消息"
+   ]
+  },
+  {
+   "id": "social-publishing",
+   "family": "communication",
+   "label": "社媒发布",
+   "phrases": [
+    "publish on social",
+    "social media post",
+    "publish posts",
+    "发帖",
+    "发布到社交"
+   ],
+   "words": [
+    "social",
+    "社媒",
+    "instagram",
+    "threads"
+   ]
+  },
+  {
+   "id": "idea-sharing",
+   "family": "communication",
+   "label": "想法分享",
+   "phrases": [
+    "share ideas",
+    "publish a reusable",
+    "分享想法"
+   ],
+   "words": [
+    "ideas"
+   ]
+  },
+  {
+   "id": "marketing",
+   "family": "communication",
+   "label": "营销/广告",
+   "phrases": [
+    "advertising campaign",
+    "ad campaign",
+    "广告投放",
+    "营销活动"
+   ],
+   "words": [
+    "advertising",
+    "campaign*",
+    "outreach",
+    "广告",
+    "营销"
+   ]
+  },
+  {
+   "id": "scheduling",
+   "family": "productivity",
+   "label": "日程/会议安排",
+   "phrases": [
+    "schedule meetings",
+    "book meetings",
+    "calendar invitations",
+    "安排会议",
+    "预订会议"
+   ],
+   "words": [
+    "calendar",
+    "scheduling",
+    "日程",
+    "日历"
+   ]
+  },
+  {
+   "id": "tasks",
+   "family": "productivity",
+   "label": "任务管理",
+   "phrases": [
+    "manage tasks",
+    "task list",
+    "管理任务",
+    "待办清单"
+   ],
+   "words": [
+    "task",
+    "tasks",
+    "todo",
+    "待办"
+   ]
+  },
+  {
+   "id": "goals",
+   "family": "productivity",
+   "label": "目标管理",
+   "phrases": [
+    "user goals",
+    "accomplish goals",
+    "目标管理"
+   ],
+   "words": [
+    "goals",
+    "目标"
+   ]
+  },
+  {
+   "id": "meeting-notes",
+   "family": "productivity",
+   "label": "会议纪要",
+   "phrases": [
+    "meeting notes",
+    "meeting follow",
+    "会议纪要",
+    "会议跟进"
+   ],
+   "words": [
+    "meeting*",
+    "会议"
+   ]
+  },
+  {
+   "id": "memory",
+   "family": "productivity",
+   "label": "记忆",
+   "phrases": [
+    "forget personal",
+    "remember products",
+    "删除记忆",
+    "记住产品"
+   ],
+   "words": [
+    "memory",
+    "记忆",
+    "remember",
+    "forget"
+   ]
+  },
+  {
+   "id": "form-design",
+   "family": "productivity",
+   "label": "表单设计",
+   "phrases": [
+    "design forms",
+    "form design",
+    "设计表单"
+   ],
+   "words": [
+    "form*",
+    "表单"
+   ]
+  },
+  {
+   "id": "financial-planning",
+   "family": "finance",
+   "label": "财务规划",
+   "phrases": [
+    "financial planning",
+    "build a budget",
+    "财务规划",
+    "做预算"
+   ],
+   "words": [
+    "budget*",
+    "finance",
+    "预算",
+    "理财",
+    "财务"
+   ]
+  },
+  {
+   "id": "bookkeeping",
+   "family": "finance",
+   "label": "记账/发票",
+   "phrases": [
+    "bookkeeping",
+    "generate invoices",
+    "记账",
+    "开发票"
+   ],
+   "words": [
+    "invoice*",
+    "invoicing",
+    "发票",
+    "记账"
+   ]
+  },
+  {
+   "id": "mortgage",
+   "family": "finance",
+   "label": "房贷",
+   "phrases": [
+    "mortgage comparison",
+    "compare mortgages",
+    "房贷比较"
+   ],
+   "words": [
+    "mortgage*",
+    "房贷"
+   ]
+  },
+  {
+   "id": "subscription",
+   "family": "finance",
+   "label": "订阅",
+   "phrases": [
+    "subscription status",
+    "订阅状态"
+   ],
+   "words": [
+    "subscription*",
+    "订阅"
+   ]
+  },
+  {
+   "id": "fitness",
+   "family": "health",
+   "label": "健身/运动",
+   "phrases": [
+    "workout plans",
+    "fitness tracking",
+    "健身计划",
+    "运动记录"
+   ],
+   "words": [
+    "fitness",
+    "workout*",
+    "exercise",
+    "健身",
+    "运动"
+   ]
+  },
+  {
+   "id": "health-review",
+   "family": "health",
+   "label": "健康记录",
+   "phrases": [
+    "health records",
+    "health review",
+    "健康记录"
+   ],
+   "words": [
+    "health",
+    "健康",
+    "sleep",
+    "睡眠"
+   ]
+  },
+  {
+   "id": "wearables",
+   "family": "health",
+   "label": "穿戴设备",
+   "phrases": [
+    "wearable",
+    "smartwatch",
+    "穿戴设备"
+   ],
+   "words": [
+    "wearable*",
+    "手表"
+   ]
+  },
+  {
+   "id": "flight",
+   "family": "travel",
+   "label": "航班",
+   "phrases": [
+    "book flights",
+    "flight status",
+    "track live flight",
+    "订机票",
+    "航班状态"
+   ],
+   "words": [
+    "flight*",
+    "航班",
+    "机票"
+   ]
+  },
+  {
+   "id": "hotel",
+   "family": "travel",
+   "label": "酒店",
+   "phrases": [
+    "book a hotel",
+    "find hotels",
+    "compare hotels",
+    "订酒店",
+    "找酒店"
+   ],
+   "words": [
+    "hotel*",
+    "酒店",
+    "住宿"
+   ]
+  },
+  {
+   "id": "trip",
+   "family": "travel",
+   "label": "行程规划",
+   "phrases": [
+    "plan a trip",
+    "trip itinerary",
+    "规划行程",
+    "旅行计划"
+   ],
+   "words": [
+    "trip",
+    "itinerary",
+    "行程",
+    "旅行"
+   ]
+  },
+  {
+   "id": "transport",
+   "family": "travel",
+   "label": "交通",
+   "phrases": [
+    "rental cars",
+    "airport transfer",
+    "租车",
+    "接送机"
+   ],
+   "words": [
+    "transport",
+    "交通",
+    "租车"
+   ]
+  },
+  {
+   "id": "events",
+   "family": "travel",
+   "label": "活动/票务",
+   "phrases": [
+    "event tickets",
+    "buy tickets",
+    "活动门票",
+    "买票"
+   ],
+   "words": [
+    "ticket*",
+    "门票",
+    "活动"
+   ]
+  },
+  {
+   "id": "restaurant",
+   "family": "travel",
+   "label": "餐厅",
+   "phrases": [
+    "book a table",
+    "restaurant reservation",
+    "订餐厅",
+    "订位"
+   ],
+   "words": [
+    "restaurant*",
+    "餐厅"
+   ]
+  },
+  {
+   "id": "experience",
+   "family": "travel",
+   "label": "体验预订",
+   "phrases": [
+    "book experiences",
+    "experience booking",
+    "预订体验"
+   ],
+   "words": [
+    "experience*"
+   ]
+  },
+  {
+   "id": "shopping",
+   "family": "commerce",
+   "label": "购物",
+   "phrases": [
+    "find products",
+    "compare products",
+    "buy products",
+    "购物比价",
+    "买东西"
+   ],
+   "words": [
+    "shopping",
+    "购物",
+    "商品"
+   ]
+  },
+  {
+   "id": "groceries",
+   "family": "commerce",
+   "label": "买菜/日用品",
+   "phrases": [
+    "grocery list",
+    "shop for groceries",
+    "买菜清单"
+   ],
+   "words": [
+    "grocer*",
+    "买菜",
+    "日用品"
+   ]
+  },
+  {
+   "id": "marketplace",
+   "family": "commerce",
+   "label": "二手交易",
+   "phrases": [
+    "used items",
+    "resale marketplace",
+    "二手交易",
+    "闲鱼"
+   ],
+   "words": [
+    "marketplace*",
+    "二手"
+   ]
+  },
+  {
+   "id": "price-check",
+   "family": "commerce",
+   "label": "价格/库存检查",
+   "phrases": [
+    "price check",
+    "check stock",
+    "查价格",
+    "查库存"
+   ],
+   "words": [
+    "price",
+    "stock",
+    "价格",
+    "库存"
+   ]
+  },
+  {
+   "id": "store-ops",
+   "family": "commerce",
+   "label": "店铺运营",
+   "phrases": [
+    "store operations",
+    "run a shop",
+    "店铺运营",
+    "开店"
+   ],
+   "words": [
+    "store",
+    "shop",
+    "店铺"
+   ]
+  },
+  {
+   "id": "home-control",
+   "family": "home",
+   "label": "智能家居",
+   "phrases": [
+    "home devices",
+    "smart home",
+    "智能家居",
+    "控制家电"
+   ],
+   "words": [
+    "home",
+    "家居",
+    "家电"
+   ]
+  },
+  {
+   "id": "property",
+   "family": "home",
+   "label": "房产",
+   "phrases": [
+    "find homes",
+    "home search",
+    "search for homes",
+    "找房子",
+    "房产搜索"
+   ],
+   "words": [
+    "homes",
+    "property",
+    "房产",
+    "房子"
+   ]
+  },
+  {
+   "id": "food",
+   "family": "home",
+   "label": "餐饮外卖",
+   "phrases": [
+    "order food",
+    "food delivery",
+    "点外卖",
+    "订餐"
+   ],
+   "words": [
+    "food",
+    "recipe*",
+    "外卖",
+    "食谱",
+    "菜谱"
+   ]
+  },
+  {
+   "id": "weather",
+   "family": "misc",
+   "label": "天气",
+   "phrases": [
+    "current weather",
+    "weather forecast",
+    "查天气"
+   ],
+   "words": [
+    "weather",
+    "天气"
+   ]
+  },
+  {
+   "id": "file-hosting",
+   "family": "misc",
+   "label": "文件托管",
+   "phrases": [
+    "host a file",
+    "share a file link",
+    "文件分享链接"
+   ],
+   "words": [
+    "hosting",
+    "托管"
+   ]
+  },
+  {
+   "id": "device-data",
+   "family": "misc",
+   "label": "设备数据",
+   "phrases": [
+    "device data",
+    "paired device",
+    "设备数据"
+   ],
+   "words": [
+    "device*",
+    "设备"
+   ]
+  },
+  {
+   "id": "feedback",
+   "family": "misc",
+   "label": "反馈",
+   "phrases": [
+    "file feedback",
+    "feature request",
+    "提交反馈"
+   ],
+   "words": [
+    "feedback",
+    "反馈"
+   ]
+  }
+ ],
+ "objects": [
+  [
+   "docx",
+   [
+    "docx",
+    "word document",
+    "word documents"
+   ]
+  ],
+  [
+   "pptx",
+   [
+    "pptx",
+    "powerpoint",
+    "presentation",
+    "presentations",
+    "幻灯片"
+   ]
+  ],
+  [
+   "xlsx",
+   [
+    "xlsx",
+    "excel",
+    "spreadsheet",
+    "spreadsheets",
+    "电子表格"
+   ]
+  ],
+  [
+   "pdf",
+   [
+    "pdf"
+   ]
+  ],
+  [
+   "document",
+   [
+    "document",
+    "documents",
+    "文档"
+   ]
+  ],
+  [
+   "image",
+   [
+    "image",
+    "images",
+    "picture",
+    "pictures",
+    "illustration",
+    "illustrations",
+    "图片",
+    "海报"
+   ]
+  ],
+  [
+   "video",
+   [
+    "video",
+    "videos",
+    "视频"
+   ]
+  ],
+  [
+   "audio",
+   [
+    "audio",
+    "recording",
+    "recordings",
+    "音频",
+    "录音"
+   ]
+  ],
+  [
+   "email",
+   [
+    "email",
+    "emails",
+    "inbox",
+    "邮件"
+   ]
+  ],
+  [
+   "meeting",
+   [
+    "meeting",
+    "meetings",
+    "会议"
+   ]
+  ],
+  [
+   "calendar",
+   [
+    "calendar",
+    "日历",
+    "日程"
+   ]
+  ],
+  [
+   "code",
+   [
+    "code",
+    "diff",
+    "pull request",
+    "代码"
+   ]
+  ],
+  [
+   "database",
+   [
+    "sql",
+    "database",
+    "数据库"
+   ]
+  ],
+  [
+   "chart",
+   [
+    "diagram",
+    "diagrams",
+    "chart",
+    "charts",
+    "图表",
+    "流程图"
+   ]
+  ],
+  [
+   "flight",
+   [
+    "flight",
+    "flights",
+    "航班",
+    "机票"
+   ]
+  ],
+  [
+   "hotel",
+   [
+    "hotel",
+    "hotels",
+    "酒店"
+   ]
+  ],
+  [
+   "home-property",
+   [
+    "home",
+    "homes",
+    "property",
+    "房子",
+    "房产"
+   ]
+  ],
+  [
+   "product",
+   [
+    "product",
+    "products",
+    "商品"
+   ]
+  ],
+  [
+   "grocery",
+   [
+    "grocery",
+    "groceries",
+    "买菜"
+   ]
+  ],
+  [
+   "restaurant",
+   [
+    "restaurant",
+    "restaurants",
+    "餐厅"
+   ]
+  ],
+  [
+   "ticket",
+   [
+    "ticket",
+    "tickets",
+    "门票"
+   ]
+  ],
+  [
+   "notes",
+   [
+    "notes",
+    "notebook",
+    "notebooks",
+    "笔记"
+   ]
+  ],
+  [
+   "music",
+   [
+    "music",
+    "playlist",
+    "音乐"
+   ]
+  ],
+  [
+   "workout",
+   [
+    "workout",
+    "exercise",
+    "健身",
+    "运动"
+   ]
+  ],
+  [
+   "sleep",
+   [
+    "sleep",
+    "睡眠"
+   ]
+  ],
+  [
+   "invoice",
+   [
+    "invoice",
+    "invoices",
+    "发票"
+   ]
+  ],
+  [
+   "recipe",
+   [
+    "recipe",
+    "recipes",
+    "食谱",
+    "菜谱"
+   ]
+  ],
+  [
+   "weather",
+   [
+    "weather",
+    "天气"
+   ]
+  ],
+  [
+   "place",
+   [
+    "place",
+    "places",
+    "地点",
+    "景点"
+   ]
+  ]
+ ],
+ "tasks": [
+  "extract",
+  "parse",
+  "generate",
+  "create",
+  "review",
+  "schedule",
+  "book",
+  "translate",
+  "search",
+  "research",
+  "edit",
+  "track",
+  "analyze",
+  "analyse",
+  "draft",
+  "write",
+  "triage",
+  "find",
+  "compare",
+  "manage",
+  "plan",
+  "organize",
+  "transcribe",
+  "publish",
+  "share",
+  "check",
+  "提取",
+  "生成",
+  "评审",
+  "审查",
+  "翻译",
+  "搜索",
+  "研究",
+  "编辑",
+  "安排",
+  "预订",
+  "分析",
+  "查找"
+ ],
+ "meta_stop": [
+  "about",
+  "agent",
+  "agents",
+  "all",
+  "also",
+  "and",
+  "any",
+  "are",
+  "based",
+  "been",
+  "being",
+  "but",
+  "can",
+  "content",
+  "could",
+  "current",
+  "data",
+  "did",
+  "does",
+  "each",
+  "etc",
+  "file",
+  "files",
+  "find",
+  "finding",
+  "for",
+  "format",
+  "from",
+  "get",
+  "gets",
+  "had",
+  "has",
+  "have",
+  "help",
+  "helps",
+  "information",
+  "input",
+  "into",
+  "latest",
+  "make",
+  "makes",
+  "model",
+  "models",
+  "more",
+  "most",
+  "must",
+  "new",
+  "not",
+  "one",
+  "only",
+  "other",
+  "output",
+  "own",
+  "per",
+  "provide",
+  "provides",
+  "should",
+  "skill",
+  "skills",
+  "source",
+  "support",
+  "system",
+  "task",
+  "tasks",
+  "than",
+  "that",
+  "the",
+  "their",
+  "them",
+  "then",
+  "these",
+  "they",
+  "this",
+  "those",
+  "tool",
+  "tools",
+  "two",
+  "use",
+  "used",
+  "user",
+  "users",
+  "using",
+  "via",
+  "was",
+  "were",
+  "what",
+  "when",
+  "where",
+  "which",
+  "while",
+  "will",
+  "with",
+  "work",
+  "working",
+  "would"
+ ],
+ "zh_terms": [
+  "深度研究",
+  "事实核查",
+  "联网搜索",
+  "代码评审",
+  "架构设计",
+  "流程图",
+  "幻灯片",
+  "电子表格",
+  "翻译",
+  "会议",
+  "日历",
+  "邮件",
+  "酒店",
+  "航班",
+  "餐厅",
+  "健身",
+  "睡眠",
+  "发票",
+  "食谱",
+  "天气",
+  "图片",
+  "视频",
+  "音频",
+  "笔记",
+  "购物"
+ ],
+ "verb_classes": {
+  "seek": [
+   "search",
+   "research",
+   "find",
+   "discover",
+   "lookup",
+   "搜索",
+   "研究",
+   "查找"
+  ],
+  "book": [
+   "book",
+   "schedule",
+   "reserv*",
+   "预订",
+   "安排",
+   "订"
+  ],
+  "create": [
+   "create",
+   "generate",
+   "write",
+   "draft",
+   "make",
+   "生成",
+   "写作"
+  ],
+  "manage": [
+   "manage",
+   "track",
+   "organize",
+   "organise",
+   "管理",
+   "跟踪"
+  ],
+  "publish": [
+   "publish",
+   "share",
+   "post",
+   "发布",
+   "分享"
+  ],
+  "communicate": [
+   "send",
+   "message",
+   "email",
+   "发送",
+   "消息"
+  ],
+  "analyze": [
+   "analyze",
+   "analyse",
+   "review",
+   "check",
+   "分析",
+   "审查"
+  ]
+ },
+ "polarity": [
+  [
+   "lang",
+   [
+    "中文",
+    "chinese",
+    "简体"
+   ],
+   [
+    "英文",
+    "english",
+    "英语"
+   ]
+  ],
+  [
+   "write",
+   [
+    "只读",
+    "read-only",
+    "readonly",
+    "不修改"
+   ],
+   [
+    "写入",
+    "write access",
+    "edit files",
+    "修改文件"
+   ]
+  ]
+ ]
+}
