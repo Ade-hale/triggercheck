@@ -1,0 +1,1 @@
+{"interface":{"displayName":"triggercheck"},"name":"triggercheck","plugins":[{"category":"Developer Tools","name":"triggercheck","policy":{"authentication":"ON_INSTALL","installation":"AVAILABLE"},"source":{"path":"./","source":"local"}}]}

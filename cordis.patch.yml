@@ -1,0 +1,5 @@
+# triggercheck bundle patch: one Host row registers the audit tool.
+- insert:
+    - id: triggercheck
+      name: 'dsh-triggercheck'
+      config: {}
