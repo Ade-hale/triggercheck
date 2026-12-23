@@ -35,7 +35,7 @@ class TestDiscovery(unittest.TestCase):
             self.assertTrue(by_label["claude-code"]["exists"])
             self.assertFalse(by_label["codex"]["exists"])
             self.assertTrue(by_label["project-agents"]["exists"])
-            self.assertEqual(len(roots), 8)
+            self.assertEqual(len(roots), 10)
 
     def test_scan_paths_cross_root_shadowing_and_dedup(self):
         with tempfile.TemporaryDirectory() as d:
@@ -48,7 +48,7 @@ class TestDiscovery(unittest.TestCase):
             self.assertEqual(len(skills), 2)  # same name kept: shadowing
             r = tc.analyze(skills)
             self.assertEqual(len(r["checks"]["shadowing"]), 1)
-            self.assertIn("not yet verified",
+            self.assertIn("shadowing",
                           r["checks"]["shadowing"][0]["note"])
             # same root twice: identical files deduped, not shadowing
             skills2, issues2 = tc.scan_paths([os.path.join(d, "r1"),

@@ -358,6 +358,14 @@ def _budget(skills, budget_chars):
             "long_descriptions": per}
 
 
+# DSH precedence verified 2026-12-23 against the real host source
+# (@deepseek-ai/dsh-skill-filesystem + dsh-skill): lower rank wins.
+# project .dsh/skills=100, project .agents/skills=200, custom=300,
+# ~/.dsh/skills=400, ~/.agents/skills=500, bundled=600.
+DSH_RANKS = {"project-dsh": 100, "project-agents": 200,
+             "dsh": 400, "agents": 500}
+
+
 def _shadowing(enriched):
     by_name = {}
     for s in enriched:
@@ -365,15 +373,25 @@ def _shadowing(enriched):
     out = []
     for name, group in sorted(by_name.items()):
         if len(group) > 1:
+            roots = [g.get("root") for g in group]
+            ranked = [(DSH_RANKS[r], r) for r in roots if r in DSH_RANKS]
+            if len(ranked) >= 2:
+                winner = min(ranked)[1]
+                note = ("DSH rank order verified: project .dsh (100) "
+                        "< project .agents (200) < ~/.dsh (400) < "
+                        "~/.agents (500), lower wins — in DSH the "
+                        f"'{winner}' copy loads, the rest are shadowed. "
+                        "Other runtimes may differ.")
+            else:
+                note = ("same name from multiple sources; which one a "
+                        "runtime loads depends on that runtime's "
+                        "directory priority — treat as shadowing "
+                        "risk, not a known winner")
             out.append({
                 "name": name,
                 "sources": [g.get("source") for g in group],
-                "roots": [g.get("root") for g in group],
-                "note": "same name from multiple sources; which one a "
-                        "runtime loads depends on that runtime's "
-                        "directory priority (DSH rank order not yet "
-                        "verified — treat as shadowing risk, not a "
-                        "known winner)"})
+                "roots": roots,
+                "note": note})
     return out
 
 
@@ -608,12 +626,14 @@ DEFAULT_ROOTS = [
     ("claude-code", "~/.claude/skills"),
     ("agents", "~/.agents/skills"),
     ("codex", "~/.codex/skills"),
+    ("gemini", "~/.gemini/skills"),
     ("dsh", "~/.dsh/skills"),
 ]
 PROJECT_ROOTS = [
     ("project-claude", ".claude/skills"),
     ("project-agents", ".agents/skills"),
     ("project-codex", ".codex/skills"),
+    ("project-gemini", ".gemini/skills"),
     ("project-dsh", ".dsh/skills"),
 ]
 
@@ -784,7 +804,8 @@ not a verdict. Read-only, offline, zero dependencies.
 commands:
   scan [paths ...]   scan skill roots (default: auto-discover
                      ~/.claude/skills, ~/.agents/skills,
-                     ~/.codex/skills, ~/.dsh/skills + project dirs)
+                     ~/.codex/skills, ~/.gemini/skills,
+                     ~/.dsh/skills + project dirs)
   check [paths ...]  same as scan (alias)
   scan --help        all options (--explain/--json/--markdown,
                      --ignore, --rules, --budget-chars, --strict)
@@ -808,7 +829,8 @@ exit codes: 0 no hard clash, 1 hard clash (or --strict findings),
     ap.add_argument("paths", nargs="*",
                     help="skill roots to scan (default: auto-discover "
                          "~/.claude/skills, ~/.agents/skills, "
-                         "~/.codex/skills, ~/.dsh/skills + project dirs)")
+                         "~/.codex/skills, ~/.gemini/skills, "
+                         "~/.dsh/skills + project dirs)")
     ap.add_argument("--inventory", metavar="FILE",
                     help="inventory JSON instead of scanning ('-' stdin)")
     ap.add_argument("--no-project", action="store_true",

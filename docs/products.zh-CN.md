@@ -21,7 +21,8 @@
 | 通用 CLI | 源码 `pip install .` | 手动 `triggercheck scan [路径...]` | 命令行参数 / ignore 文件 | 只读扫描，不改任何文件 |
 | Claude Code | 仓库 `SKILL.md` 放 `~/.claude/skills/triggercheck/`，CLI 在 PATH（或改 SKILL.md 命令为 checkout 路径） | 用户问触发冲突时 agent 自动调用；也可手动 CLI | `~/.claude/skills` 自动发现 | agent 只读报告，未经批准不改 skill |
 | Codex | 同上放 `~/.codex/skills/triggercheck/` 或项目 `.codex/skills/` | 同上 | `~/.codex/skills` 自动发现 | 同上 |
-| DSH | 同上放 `~/.dsh/skills/triggercheck/` | 同上 | `~/.dsh/skills` 自动发现 | 同上；同名遮蔽 rank 顺序未核实，只报风险 |
+| Gemini CLI | 同上放 `~/.gemini/skills/triggercheck/` 或项目 `.gemini/skills/`（`.agents/skills/` 别名同级优先） | 同上 | `~/.gemini/skills` 自动发现 | 同上 |
+| DSH | 同上放 `~/.dsh/skills/triggercheck/` | 同上 | `~/.dsh/skills` 自动发现 | 同上；同名遮蔽 rank 已核实（见下） |
 | Cursor | 仓库 `SKILL.md` 内容放入项目规则（如 `.cursor/rules/`），CLI 在 PATH | 对话里要求审计时 agent 调用 CLI | 显式传路径扫描，Cursor 目录不在自动发现内 | 只读报告 |
 | 通用 agents 目录 | 放 `~/.agents/skills/triggercheck/` | 同 Claude Code | `~/.agents/skills` 自动发现 | 只读报告 |
 | CI | 流水线里源码安装后跑 CLI | 每次提交/PR 自动（你自己的配置） | `--strict`、`--ignore`、`--json` | 退出码把关，不写仓库 |
@@ -54,11 +55,30 @@ checkout 路径 `python3 /path/to/triggercheck.py`）。之后问
 `~/.codex/skills/triggercheck/`（全局）或项目内
 `.codex/skills/triggercheck/`（随仓库走）。触发与权限同上。
 
+### Gemini CLI
+
+目录 `~/.gemini/skills/triggercheck/`（全局）或项目内
+`.gemini/skills/triggercheck/`；`.agents/skills/` 是同级
+别名且优先于 `.gemini/skills/`。也可
+`gemini skills install <git-url|目录>` 安装。触发与权限同上。
+
 ### DSH
 
-目录 `~/.dsh/skills/triggercheck/`。注意：DSH 同名技能的
-目录优先级（rank）未核实，报告对同名遮蔽只报风险、不报
-哪个生效。触发与权限同上。
+目录 `~/.dsh/skills/triggercheck/`。同名遮蔽的目录优先级
+（rank，越小越优先）已于 2026-12-23 对照真实宿主源码核实：
+项目 `.dsh/skills`（100）< 项目 `.agents/skills`（200）<
+自定义目录（300）< `~/.dsh/skills`（400）<
+`~/.agents/skills`（500）< 内置（600）。报告会指出 DSH 里
+哪一份生效。触发与权限同上。
+
+## 实机验证状态（2026-12-23）
+
+| 宿主 | 状态 | 证据 |
+|---|---|---|
+| Codex | 真机发现跑通 | 本机 codex-cli 0.164.0-alpha.9，`codex debug prompt-input` 真实列出装入 `~/.codex/skills` 的 triggercheck；项目 `.codex/skills` 与 `.agents/skills` 亦发现，同名两份都列出不去重。未登录，模型实际触发未验 |
+| DSH | 源码核实 | 真实宿主包 `@deepseek-ai/dsh-skill-filesystem`/`dsh-skill` 的 rank 常量与发现根；未在 GUI 里触发 |
+| Claude Code | 协议级 | 本机无 CLI（npm 安装包被出口代理损坏、两次失败），目录与格式按官方文档核对：`~/.claude/skills/<name>/SKILL.md`、项目 `.claude/skills/` |
+| Gemini CLI | 协议级 | 本机装了但二进制无输出跑不起来；bundle 内含 `.gemini/skills` 路径，目录与优先级按官方文档核对。发现逻辑此前漏了 Gemini 目录，已修 |
 
 ### Cursor
 

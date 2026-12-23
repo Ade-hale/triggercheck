@@ -12,7 +12,7 @@ Source install for now (not yet on PyPI); run from a local checkout or pip insta
 
 ```sh
 # auto-discover ~/.claude/skills, ~/.agents/skills, ~/.codex/skills,
-# ~/.dsh/skills and project-level dirs
+# ~/.gemini/skills, ~/.dsh/skills and project-level dirs
 python3 triggercheck.py scan --explain
 
 # explicit roots

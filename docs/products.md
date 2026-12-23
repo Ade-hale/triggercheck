@@ -26,7 +26,8 @@ another.
 | Generic CLI | Source `pip install .` | Manual `triggercheck scan [paths...]` | CLI flags / ignore file | Read-only scan, modifies nothing |
 | Claude Code | Repo `SKILL.md` into `~/.claude/skills/triggercheck/`; CLI on PATH (or point SKILL.md at your checkout) | Agent-invoked when you ask about trigger collisions; manual CLI also works | `~/.claude/skills` auto-discovered | Agent reads the report only; never edits skills without approval |
 | Codex | Same, into `~/.codex/skills/triggercheck/` or project `.codex/skills/` | Same | `~/.codex/skills` auto-discovered | Same |
-| DSH | Same, into `~/.dsh/skills/triggercheck/` | Same | `~/.dsh/skills` auto-discovered | Same; shadowing rank order unverified, reported as risk only |
+| Gemini CLI | Same, into `~/.gemini/skills/triggercheck/` or project `.gemini/skills/` (`.agents/skills/` alias wins within a tier) | Same | `~/.gemini/skills` auto-discovered | Same |
+| DSH | Same, into `~/.dsh/skills/triggercheck/` | Same | `~/.dsh/skills` auto-discovered | Same; shadowing rank verified (below) |
 | Cursor | SKILL.md contract into project rules (e.g. `.cursor/rules/`); CLI on PATH | Agent runs the CLI when you ask for an audit | Explicit paths; Cursor dirs are not auto-discovered | Read-only report |
 | Generic agents dir | Into `~/.agents/skills/triggercheck/` | Same as Claude Code | `~/.agents/skills` auto-discovered | Read-only report |
 | CI | Source-install in the pipeline, run the CLI | Every push/PR, per your own config | `--strict`, `--ignore`, `--json` | Exit-code gate, no repo writes |
@@ -60,12 +61,31 @@ Same SKILL.md, different home: `~/.codex/skills/triggercheck/`
 (global) or project `.codex/skills/triggercheck/` (travels with
 the repo). Trigger and permissions as above.
 
+### Gemini CLI
+
+Home: `~/.gemini/skills/triggercheck/` (global) or project
+`.gemini/skills/triggercheck/`; `.agents/skills/` is a same-tier
+alias and takes precedence over `.gemini/skills/`.
+`gemini skills install <git-url|dir>` also works. Trigger and
+permissions as above.
+
 ### DSH
 
-Home: `~/.dsh/skills/triggercheck/`. Note: DSH's same-name
-directory priority (rank) is unverified, so shadowing is reported
-as a risk, never as a known winner. Trigger and permissions as
-above.
+Home: `~/.dsh/skills/triggercheck/`. Same-name directory
+priority (rank, lower wins) verified 2026-12-23 against the real
+host source: project `.dsh/skills` (100) < project
+`.agents/skills` (200) < custom dirs (300) < `~/.dsh/skills`
+(400) < `~/.agents/skills` (500) < bundled (600). Reports name
+the copy DSH would load. Trigger and permissions as above.
+
+## Host verification status (2026-12-23)
+
+| Host | Status | Evidence |
+|---|---|---|
+| Codex | Real discovery verified | Local codex-cli 0.164.0-alpha.9; `codex debug prompt-input` listed triggercheck installed in `~/.codex/skills`, plus project `.codex/skills` and `.agents/skills`; same-name copies both listed, no dedupe. Not logged in, model-side triggering unverified |
+| DSH | Source-verified | Rank constants and discovery roots in the real host packages `@deepseek-ai/dsh-skill-filesystem` / `dsh-skill`; not triggered in the GUI |
+| Claude Code | Protocol-level | No local CLI (npm package corrupted by the egress proxy, two failed installs); layout checked against official docs: `~/.claude/skills/<name>/SKILL.md`, project `.claude/skills/` |
+| Gemini CLI | Protocol-level | Installed locally but the binary produced no output; bundle contains `.gemini/skills` paths, layout and precedence checked against official docs. Discovery previously missed the Gemini roots — fixed |
 
 ### Cursor
 
