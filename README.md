@@ -47,9 +47,15 @@ On a frozen holdout set the hard tier was 5/5 precise and suspect
 candidates were ~60% real adjacencies (small sample — see Honest
 limits). Hard means act; suspect means look.
 
-Every verdict carries its reasons (`--explain`, always in JSON) and a
-boundary sentence you can paste into a description: *"Use when the
-request is about X; do NOT use for Y — use \<sibling\> instead."*
+The report opens with a verdict (conflicts / suspects / clean) and
+every finding — hard, suspect, shadowing, near-duplicates, format,
+broken references — carries a bilingual recommended action: which
+copy to keep (with the basis), which to remove or rename, how to
+split triggers, or the exact ignore line. DSH shadowing names the
+rank winner; same-name copies in different hosts (e.g. DSH vs
+Gemini) are flagged as drift risk, not blindly deleted. Reasons
+come with `--explain` (always in JSON), plus a boundary sentence
+you can paste into a description.
 
 ## 🔍 How it works
 

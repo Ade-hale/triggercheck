@@ -60,5 +60,37 @@ class TestHostDiscovery(unittest.TestCase):
             self.assertIn("loads", shadow[0]["note"])
 
 
+    def test_dsh_home_env_override(self):
+        # Real host 0.3.0-rc.2 headless run: user root is
+        # $DSH_HOME/skills, agents root $DSH_AGENTS_HOME/skills.
+        with tempfile.TemporaryDirectory() as dsh_home, \
+                tempfile.TemporaryDirectory() as agents_home, \
+                tempfile.TemporaryDirectory() as cwd:
+            old = {k: os.environ.get(k)
+                   for k in ("DSH_HOME", "DSH_AGENTS_HOME")}
+            os.environ["DSH_HOME"] = dsh_home
+            os.environ["DSH_AGENTS_HOME"] = agents_home
+            try:
+                roots = {r["label"]: r["path"]
+                         for r in discover_roots(cwd=cwd)}
+                self.assertEqual(roots["dsh"],
+                                 os.path.join(dsh_home, "skills"))
+                self.assertEqual(roots["agents"],
+                                 os.path.join(agents_home, "skills"))
+                # explicit home (tests) beats the environment
+                roots = {r["label"]: r["path"] for r in
+                         discover_roots(home="/nonexistent-home",
+                                        cwd=cwd)}
+                self.assertEqual(
+                    roots["dsh"],
+                    os.path.join("/nonexistent-home", ".dsh/skills"))
+            finally:
+                for k, v in old.items():
+                    if v is None:
+                        os.environ.pop(k, None)
+                    else:
+                        os.environ[k] = v
+
+
 if __name__ == "__main__":
     unittest.main()

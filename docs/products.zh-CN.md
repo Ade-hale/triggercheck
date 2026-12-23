@@ -76,9 +76,9 @@ checkout 路径 `python3 /path/to/triggercheck.py`）。之后问
 | 宿主 | 状态 | 证据 |
 |---|---|---|
 | Codex | 真机发现跑通 | 本机 codex-cli 0.164.0-alpha.9，`codex debug prompt-input` 真实列出装入 `~/.codex/skills` 的 triggercheck；项目 `.codex/skills` 与 `.agents/skills` 亦发现，同名两份都列出不去重。未登录，模型实际触发未验 |
-| DSH | 源码核实 | 真实宿主包 `@deepseek-ai/dsh-skill-filesystem`/`dsh-skill` 的 rank 常量与发现根；未在 GUI 里触发 |
-| Claude Code | 协议级 | 本机无 CLI（npm 安装包被出口代理损坏、两次失败），目录与格式按官方文档核对：`~/.claude/skills/<name>/SKILL.md`、项目 `.claude/skills/` |
-| Gemini CLI | 协议级 | 本机装了但二进制无输出跑不起来；bundle 内含 `.gemini/skills` 路径，目录与优先级按官方文档核对。发现逻辑此前漏了 Gemini 目录，已修 |
+| DSH | 真机模型跑通 | 宿主 0.3.0-rc.2 headless profile、隔离 `DSH_HOME`：自然语言审计请求（未点名技能）→ 模型从项目 `.dsh/skills` 加载 triggercheck、跑扫描、报 1 组硬冲突与保留/删除建议，未改文件。遮蔽 rank 源码核实；扫描已认 `$DSH_HOME`/`$DSH_AGENTS_HOME` 用户根。GUI 触发未单独验 |
+| Claude Code | 真机发现跑通 | 官方脚本装上 2.1.357；debug 日志确认从项目 `.claude/skills` 与用户 `~/.claude/skills` 加载 triggercheck。模型触发未验证 |
+| Gemini CLI | 真机发现跑通 | `@google/gemini-cli` 0.74.1（此前二进制无输出是 /tmp tmpfs 满损坏安装）；可信工作区 `gemini skills list --all` 列出项目 `.gemini/skills` 的 triggercheck 与 fixture、用户 `~/.gemini/skills`，同名时 `.agents/skills` 别名优先。模型触发未验：需 `GEMINI_API_KEY` 或 Google 登录 |
 
 ### Cursor
 

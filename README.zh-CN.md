@@ -42,9 +42,12 @@ skill 打分（格式/质量/安全），或帮你装更多；triggercheck 看�
 冻结留出集上硬档精确率 5/5，疑似候选约 60% 是真相邻（样本小，
 见「诚实边界」）。硬冲突是行动信号，疑似只是「值得看一眼」。
 
-每条判定带依据（`--explain`，JSON 恒带）和一句可粘贴进
-description 的边界句模板：*"Use when the request is about X; do NOT
-use for Y — use \<sibling\> instead."*
+报告开头先给结论（有冲突 / 疑似待确认 / 无冲突），每条发现——
+硬冲突、疑似、遮蔽、近重复、格式、失效引用——都带中英推荐操作：
+保留哪份（附依据）、删或改名哪份、怎么拆触发词、ignore 行怎么写。
+DSH 遮蔽会指出 rank 生效份；不同宿主的同名副本（如 DSH 与
+Gemini）只提示同步防漂移，不会让你盲删。判定依据看 `--explain`
+（JSON 恒带），另附可粘贴进 description 的边界句。
 
 ## 🔍 判定方式
 

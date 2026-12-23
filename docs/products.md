@@ -83,9 +83,9 @@ the copy DSH would load. Trigger and permissions as above.
 | Host | Status | Evidence |
 |---|---|---|
 | Codex | Real discovery verified | Local codex-cli 0.164.0-alpha.9; `codex debug prompt-input` listed triggercheck installed in `~/.codex/skills`, plus project `.codex/skills` and `.agents/skills`; same-name copies both listed, no dedupe. Not logged in, model-side triggering unverified |
-| DSH | Source-verified | Rank constants and discovery roots in the real host packages `@deepseek-ai/dsh-skill-filesystem` / `dsh-skill`; not triggered in the GUI |
-| Claude Code | Protocol-level | No local CLI (npm package corrupted by the egress proxy, two failed installs); layout checked against official docs: `~/.claude/skills/<name>/SKILL.md`, project `.claude/skills/` |
-| Gemini CLI | Protocol-level | Installed locally but the binary produced no output; bundle contains `.gemini/skills` paths, layout and precedence checked against official docs. Discovery previously missed the Gemini roots — fixed |
+| DSH | Real model run verified | Host 0.3.0-rc.2 headless profile, isolated `DSH_HOME`: natural-language audit request (skill not named) → model loaded triggercheck from project `.dsh/skills`, ran the scan, reported 1 hard pair with keep/remove recommendation, modified nothing. Shadowing rank verified in host source; scan now honors `$DSH_HOME`/`$DSH_AGENTS_HOME` user roots. GUI triggering not separately verified |
+| Claude Code | Real discovery verified | Official install script, Claude Code 2.1.357; debug log loaded triggercheck from project `.claude/skills` and user `~/.claude/skills`. Model triggering not verified |
+| Gemini CLI | Real discovery verified | `@google/gemini-cli` 0.74.1 (earlier no-output binary was a full /tmp tmpfs corrupting the install); `gemini skills list --all` in a trusted workspace listed triggercheck + fixture skills from project `.gemini/skills`, user `~/.gemini/skills`, and `.agents/skills` alias won over `.gemini/skills` for a same-name skill. Model triggering unverified: needs `GEMINI_API_KEY` or Google sign-in |
 
 ### Cursor
 

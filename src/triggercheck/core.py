@@ -327,9 +327,234 @@ def _suggestion(a, b, tier):
     ob = ", ".join(sorted(b["objects"]))
     scope_a = f"{oa} ({la})" if oa else la
     scope_b = f"{ob} ({lb})" if ob else lb
+    if a["name"] == b["name"] or scope_a == scope_b:
+        return None  # same name/scope: boundary sentence is nonsense;
+        # the recommendation (keep one copy) is the actionable output
     return (f"Use when the request is about {scope_a}; do NOT use "
             f"for {scope_b} — use {b['name']} instead. "
             f"(mirror this boundary in {b['name']})")
+
+
+# ------------------------------------------------------- recommendations
+# Every finding must answer: is there a conflict, why, and what to do
+# next (keep which / remove which / rewrite which trigger / ignore).
+# Recommendations are deterministic and bilingual (zh + en); they are
+# advice only -- triggercheck never edits or deletes anything.
+
+def _host_of(skill):
+    """Runtime host from root label or source path, else None."""
+    root = str(skill.get("root") or "")
+    src = str(skill.get("source") or "")
+    for host in ("claude", "codex", "gemini", "dsh", "agents"):
+        if host in root or f"/.{host}/" in src or f"\\.{host}\\" in src:
+            return host
+    return None
+
+
+def _quality(s):
+    """Completeness score used to pick which copy to keep. Basis is
+    reported, never hidden: confidence, description length, specific
+    objects, whenToUse, minus format/broken-ref defects."""
+    score = {"high": 30, "medium": 15, "low": 0}.get(s.get("confidence"), 0)
+    desc_len = len(s.get("description") or "")
+    score += min(desc_len, 240) / 12.0
+    score += 4 * len(s.get("objects") or [])
+    if s.get("whenToUse"):
+        score += 5
+    score -= 6 * len(s.get("format_issues") or [])
+    score -= 4 * len(s.get("broken_refs") or [])
+    basis = [f"confidence={s.get('confidence')}",
+             f"description {desc_len} chars",
+             f"objects={sorted(s.get('objects') or []) or 'generic'}"]
+    if s.get("format_issues"):
+        basis.append(f"{len(s['format_issues'])} format issue(s)")
+    if s.get("broken_refs"):
+        basis.append(f"{len(s['broken_refs'])} broken reference(s)")
+    return round(score, 1), basis
+
+
+def _keep_remove(a, b):
+    qa, ba = _quality(a)
+    qb, bb = _quality(b)
+    if qa >= qb:
+        return a, b, qa, qb, ba, bb
+    return b, a, qb, qa, bb, ba
+
+
+def _src(s):
+    return s.get("source") or s["name"]
+
+
+def _recommend_pair(a, b, tier, reasons):
+    if tier == "compatible":
+        return {"action": "none",
+                "zh": "无需处理：范围不重叠，可共存。",
+                "en": "No action: disjoint scope, they can coexist."}
+    keep, drop, qk, qd, bk, bd = _keep_remove(a, b)
+    norm = lambda x: re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", x.lower())
+    dup_name = norm(a["name"]) == norm(b["name"])
+    ha, hb = _host_of(a), _host_of(b)
+    jac = (len(a["tokens"] & b["tokens"]) / len(a["tokens"] | b["tokens"])
+           if (a["tokens"] | b["tokens"]) else 0.0)
+    if tier == "suspect":
+        return {
+            "action": "confirm-then-split-or-ignore",
+            "keep": keep["name"], "basis": bk,
+            "zh": (f"先人工确认：两者是否服务同一类请求？"
+                   f"若是，保留信息更全的 {keep['name']}（{_src(keep)}），"
+                   f"删除或合并 {drop['name']}（{_src(drop)}）；"
+                   f"若不是，把各自 description 改成互斥触发"
+                   f"（写清 Use when… / Do NOT use for…），"
+                   f"确认无冲突后加 ignore 行 "
+                   f"`{a['name']}::{b['name']}` 申诉消音。"),
+            "en": (f"Confirm manually whether both serve the same "
+                   f"requests. If yes, keep the more complete "
+                   f"{keep['name']} ({_src(keep)}) and remove/merge "
+                   f"{drop['name']} ({_src(drop)}). If no, rewrite "
+                   f"both descriptions with mutually exclusive "
+                   f"triggers (Use when… / Do NOT use for…), then "
+                   f"silence with ignore line "
+                   f"`{a['name']}::{b['name']}`.")}
+    # hard
+    if dup_name and ha and hb and ha != hb:
+        return {
+            "action": "cross-host-copies",
+            "keep": keep["name"], "basis": bk,
+            "zh": (f"同名但分属不同宿主（{ha} / {hb}），各自宿主里只加载"
+                   f"自己那份，不必然冲突。若两个宿主都用，保留两份但"
+                   f"同步 description 防漂移；只用一个宿主就删另一个的"
+                   f"副本。信息更全的是 {keep['name']}（{_src(keep)}）。"),
+            "en": (f"Same name in different hosts ({ha} / {hb}); each "
+                   f"host loads only its own copy, so this is not "
+                   f"necessarily a conflict. Keep both if you use "
+                   f"both hosts, but sync descriptions to avoid "
+                   f"drift; otherwise delete the unused host's copy. "
+                   f"More complete copy: {keep['name']} "
+                   f"({_src(keep)}).")}
+    if dup_name and a.get("root") in DSH_RANKS \
+            and b.get("root") in DSH_RANKS:
+        winner, loser = (a, b) if DSH_RANKS[a["root"]] \
+            < DSH_RANKS[b["root"]] else (b, a)
+        return {
+            "action": "keep-dsh-winner-remove-shadowed",
+            "keep": winner["name"], "keep_source": _src(winner),
+            "remove_source": _src(loser),
+            "basis": [f"DSH rank {winner['root']}="
+                      f"{DSH_RANKS[winner['root']]} wins over "
+                      f"{loser['root']}={DSH_RANKS[loser['root']]}"],
+            "zh": (f"DSH 里生效的是 {_src(winner)}"
+                   f"（rank {DSH_RANKS[winner['root']]}），删除或"
+                   f"改名被遮蔽的 {_src(loser)}；想保留后者内容就"
+                   "先合并进生效份再删。"),
+            "en": (f"In DSH, {_src(winner)} loads (rank "
+                   f"{DSH_RANKS[winner['root']]}); delete or rename "
+                   f"the shadowed {_src(loser)}. To keep its "
+                   "content, merge it into the winning copy first.")}
+    if dup_name:
+        return {
+            "action": "keep-one-remove-shadowed",
+            "keep": keep["name"], "keep_source": _src(keep),
+            "remove_source": _src(drop), "basis": bk,
+            "zh": (f"保留 {keep['name']}（{_src(keep)}，依据："
+                   f"{'; '.join(bk)}），删除或改名另一份"
+                   f"（{_src(drop)}）；同名两份只会有一份被加载，"
+                   f"另一份改了也不生效。"),
+            "en": (f"Keep {keep['name']} ({_src(keep)}; basis: "
+                   f"{'; '.join(bk)}) and delete or rename the other "
+                   f"copy ({_src(drop)}); with duplicate names only "
+                   f"one copy loads, edits to the other do nothing.")}
+    if jac >= 0.5 or qk - qd >= 8:
+        return {
+            "action": "keep-one-remove-other",
+            "keep": keep["name"], "remove": drop["name"], "basis": bk,
+            "zh": (f"保留 {keep['name']}（{_src(keep)}，依据："
+                   f"{'; '.join(bk)}），删除 {drop['name']}"
+                   f"（{_src(drop)}）；两者抢同一触发，留两份只会"
+                   f"随机命中。若确需分工，先把 description 改成"
+                   f"互斥范围再复扫。"),
+            "en": (f"Keep {keep['name']} ({_src(keep)}; basis: "
+                   f"{'; '.join(bk)}) and remove {drop['name']} "
+                   f"({_src(drop)}); both claim the same trigger, so "
+                   f"keeping both means random selection. To split "
+                   f"the work instead, rewrite descriptions to "
+                   f"disjoint scopes and rescan.")}
+    return {
+        "action": "split-triggers-or-remove-one",
+        "keep": keep["name"], "basis": bk,
+        "zh": (f"二选一：①分工——把 {a['name']} 与 {b['name']} 的 "
+               f"description 改成互斥触发（各自写 Use when… / "
+               f"Do NOT use for… 指向对方），复扫确认降为兼容；"
+               f"②合并——保留信息更全的 {keep['name']}"
+               f"（{_src(keep)}），删除 {drop['name']}。"),
+        "en": (f"Either split: rewrite {a['name']} and {b['name']} "
+               f"descriptions to mutually exclusive triggers (each "
+               f"with Use when… / Do NOT use for… pointing at the "
+               f"other) and rescan until compatible; or merge: keep "
+               f"the more complete {keep['name']} ({_src(keep)}) "
+               f"and remove {drop['name']}.")}
+
+
+def _format_recommendation(skill_name, issue):
+    if "missing 'name'" in issue:
+        zh = (f"在 {skill_name} 的 frontmatter 补 `name: "
+              f"<lowercase-hyphen-name>`，与目录名一致。")
+        en = (f"Add `name: <lowercase-hyphen-name>` to "
+              f"{skill_name}'s frontmatter, matching its directory.")
+    elif "missing/empty 'description'" in issue:
+        zh = ("补 description 并写清触发：`description: <做什么>. "
+              "Use when <什么请求>.` 没有它宿主只能靠名字猜。")
+        en = ("Add a description stating the trigger: "
+              "`description: <what it does>. Use when <which "
+              "requests>.` Without it the host can only guess "
+              "from the name.")
+    elif "not lowercase-hyphen" in issue:
+        fixed = re.sub(r"[^a-z0-9]+", "-",
+                       skill_name.lower()).strip("-")
+        zh = (f"改名为小写连字符：`{fixed}`，目录名与 frontmatter "
+              f"name 一起改。")
+        en = (f"Rename to lowercase-hyphen `{fixed}` (directory "
+              f"and frontmatter name together).")
+    else:
+        zh = "按提示修正 frontmatter 后复扫。"
+        en = "Fix the frontmatter as noted, then rescan."
+    return {"zh": zh, "en": en}
+
+
+def _issue_recommendation(issue):
+    text = issue.get("issue") or ""
+    if text.startswith("broken reference:"):
+        ref = text.split(":", 1)[1].strip()
+        return {"zh": f"补上缺失文件 `{ref}`，或修正/删除这条引用；"
+                      "失效引用会让宿主读到不存在的路径。",
+                "en": f"Create the missing file `{ref}`, or fix/"
+                      "remove the reference; a broken reference "
+                      "sends the host to a nonexistent path."}
+    if "broken symlink" in text:
+        return {"zh": "删除这个断链，或重新指向真实技能目录。",
+                "en": "Delete the broken symlink or repoint it to "
+                      "the real skill directory."}
+    if "duplicate path via symlink" in text or "already scanned" in text:
+        return {"zh": "无需处理：同一文件重复入口，已去重。",
+                "en": "No action: same file via another path, "
+                      "already deduplicated."}
+    if "unclosed frontmatter" in text:
+        return {"zh": "给 frontmatter 补 closing `---` 行。",
+                "en": "Add the closing `---` line to the "
+                      "frontmatter."}
+    if "bad frontmatter line" in text:
+        return {"zh": "改成 `key: value` 形式（name/description）。",
+                "en": "Rewrite as `key: value` (name/description)."}
+    if "description very long" in text:
+        return {"zh": "把 description 压到触发句（做什么+何时用），"
+                      "细节移正文；超长描述每轮都占上下文。",
+                "en": "Trim the description to the trigger sentence "
+                      "(what + when); move detail to the body. Long "
+                      "descriptions cost context every turn."}
+    if "unreadable" in text:
+        return {"zh": "检查文件权限/编码后复扫。",
+                "en": "Fix file permissions/encoding, then rescan."}
+    return {"zh": "按提示处理后复扫。",
+            "en": "Address the note, then rescan."}
 
 
 def _est_tokens(text):
@@ -351,7 +576,20 @@ def _budget(skills, budget_chars):
                         "issue": f"description {len(desc)} chars "
                                  f"(> {DESC_SINGLE_WARN}); runtimes load "
                                  "descriptions into context"})
-    return {"total_description_chars": total_chars,
+    rec = None
+    if total_chars > budget_chars or per:
+        longest = sorted(skills,
+                         key=lambda s: -len(s.get("description")
+                                            or ""))[:3]
+        names = ", ".join(str(s.get("name")) for s in longest)
+        rec = {"zh": (f"先压最长的描述（{names}）：只留触发句，"
+                      "细节移正文；仍超预算就删不用的技能。"),
+               "en": (f"Trim the longest descriptions first "
+                      f"({names}): keep the trigger sentence, move "
+                      "detail to the body; if still over budget, "
+                      "remove unused skills.")}
+    return {"recommendation": rec,
+            "total_description_chars": total_chars,
             "estimated_tokens": total_tokens,
             "budget_chars": budget_chars,
             "over_budget": total_chars > budget_chars,
@@ -372,28 +610,83 @@ def _shadowing(enriched):
         by_name.setdefault(s["name"], []).append(s)
     out = []
     for name, group in sorted(by_name.items()):
-        if len(group) > 1:
-            roots = [g.get("root") for g in group]
-            ranked = [(DSH_RANKS[r], r) for r in roots if r in DSH_RANKS]
-            if len(ranked) >= 2:
-                winner = min(ranked)[1]
-                note = ("DSH rank order verified: project .dsh (100) "
-                        "< project .agents (200) < ~/.dsh (400) < "
-                        "~/.agents (500), lower wins — in DSH the "
-                        f"'{winner}' copy loads, the rest are shadowed. "
-                        "Other runtimes may differ.")
-            else:
-                note = ("same name from multiple sources; which one a "
-                        "runtime loads depends on that runtime's "
-                        "directory priority — treat as shadowing "
-                        "risk, not a known winner")
-            out.append({
-                "name": name,
-                "sources": [g.get("source") for g in group],
-                "roots": roots,
-                "note": note})
+        if len(group) <= 1:
+            continue
+        roots = [g.get("root") for g in group]
+        hosts = sorted({h for h in (_host_of(g) for g in group) if h})
+        ranked = [(DSH_RANKS[g["root"]], g) for g in group
+                  if g.get("root") in DSH_RANKS]
+        winner = min(ranked)[1] if len(ranked) >= 2 else None
+        keep, *_ = sorted(group, key=lambda g: -_quality(g)[0])
+        if winner is not None:
+            shadowed = [g for g in group if g is not winner
+                        and g.get("root") in DSH_RANKS]
+            note = ("DSH rank order verified: project .dsh (100) "
+                    "< project .agents (200) < ~/.dsh (400) < "
+                    "~/.agents (500), lower wins — in DSH the "
+                    f"'{winner.get('root')}' copy loads, the rest "
+                    "are shadowed. Other runtimes may differ.")
+            others = [g for g in group
+                      if g.get("root") not in DSH_RANKS]
+            other_note_zh = ("；其他宿主副本（"
+                             + ", ".join(_src(g) for g in others)
+                             + "）不受 DSH 遮蔽影响，同步描述即可"
+                             if others else "")
+            other_note_en = ("; other-host copies ("
+                             + ", ".join(_src(g) for g in others)
+                             + ") are unaffected by DSH shadowing — "
+                               "just sync descriptions"
+                             if others else "")
+            rec = {"action": "keep-dsh-winner-remove-shadowed",
+                   "keep_source": _src(winner),
+                   "remove_sources": [_src(g) for g in shadowed],
+                   "zh": (f"DSH 里生效的是 {_src(winner)}；删除或"
+                          f"改名被遮蔽的 "
+                          f"{', '.join(_src(g) for g in shadowed)}，"
+                          "否则改了也不生效" + other_note_zh + "。"),
+                   "en": (f"In DSH, {_src(winner)} is the copy that "
+                          f"loads; delete or rename the shadowed "
+                          f"{', '.join(_src(g) for g in shadowed)} "
+                          "— edits there have no effect"
+                          + other_note_en + ".")}
+        elif len(hosts) > 1:
+            note = ("same name in different hosts "
+                    f"({', '.join(hosts)}); each host loads its own "
+                    "copy — drift risk, not same-host shadowing")
+            rec = {"action": "cross-host-copies",
+                   "keep_source": _src(keep),
+                   "zh": (f"分属 {', '.join(hosts)}，各宿主加载自己"
+                          "那份。都用就保留并同步 description；"
+                          f"只用一个宿主就删其余副本。信息更全："
+                          f"{_src(keep)}。"),
+                   "en": (f"Copies live in {', '.join(hosts)}; each "
+                          "host loads its own. Keep and sync "
+                          "descriptions if you use them all, else "
+                          "delete the unused hosts' copies. Most "
+                          f"complete: {_src(keep)}.")}
+        else:
+            note = ("same name from multiple sources; which one a "
+                    "runtime loads depends on that runtime's "
+                    "directory priority — treat as shadowing "
+                    "risk, not a known winner")
+            rec = {"action": "keep-one-remove-rest",
+                   "keep_source": _src(keep),
+                   "remove_sources": [_src(g) for g in group
+                                      if g is not keep],
+                   "zh": (f"保留信息更全的 {_src(keep)}，删除或改名"
+                          "其余同名副本；不确定谁生效时，留一份"
+                          "最稳妥。"),
+                   "en": (f"Keep the most complete copy "
+                          f"{_src(keep)} and delete or rename the "
+                          "rest; when the winner is unknown, one "
+                          "copy is the safe state.")}
+        out.append({
+            "name": name,
+            "sources": [g.get("source") for g in group],
+            "roots": roots, "hosts": hosts,
+            "winner_source": _src(winner) if winner else None,
+            "note": note, "recommendation": rec})
     return out
-
 
 def _near_duplicates(enriched):
     out = []
@@ -407,10 +700,24 @@ def _near_duplicates(enriched):
                 continue
             jac = len(ta & tb) / len(ta | tb)
             if jac >= 0.8:
+                keep, drop, *_ = _keep_remove(a, b)
                 out.append({"a": a["name"], "b": b["name"],
                             "description_jaccard": round(jac, 3),
                             "note": "near-identical descriptions under "
-                                    "different names"})
+                                    "different names",
+                            "recommendation": {
+                                "action": "keep-one-remove-other",
+                                "keep": keep["name"],
+                                "remove": drop["name"],
+                                "zh": (f"描述几乎相同：保留 "
+                                       f"{keep['name']}，删除 "
+                                       f"{drop['name']}；或把两者"
+                                       "改成互斥触发再复扫。"),
+                                "en": (f"Near-identical descriptions: "
+                                       f"keep {keep['name']}, remove "
+                                       f"{drop['name']}; or rewrite "
+                                       "to disjoint triggers and "
+                                       "rescan.")}})
     return out
 
 
@@ -431,9 +738,13 @@ def analyze(skills, ignore=None, budget_chars=DESC_BUDGET_DEFAULT):
             if not tier:
                 continue
             entry = {"a": a["name"], "b": b["name"], "tier": tier,
+                     "sources": [_src(a), _src(b)],
+                     "roots": [a.get("root"), b.get("root")],
                      "reasons": reasons,
                      "confidence": [a["confidence"], b["confidence"]],
-                     "suggestion": _suggestion(a, b, tier)}
+                     "suggestion": _suggestion(a, b, tier),
+                     "recommendation": _recommend_pair(
+                         a, b, tier, reasons)}
             if (a["name"] in ig_skills or b["name"] in ig_skills
                     or _pair_key(a["name"], b["name"]) in ig_pairs
                     or a.get("ignore_all") or b.get("ignore_all")
@@ -445,15 +756,58 @@ def analyze(skills, ignore=None, budget_chars=DESC_BUDGET_DEFAULT):
     classified = [s for s in enriched if s["primary"]]
     format_issues, danger_hints = [], []
     for s in skills:
-        format_issues += [{"skill": s.get("name"), "issue": i}
+        format_issues += [{"skill": s.get("name"), "issue": i,
+                           "recommendation": _format_recommendation(
+                               s.get("name") or "?", i)}
                           for i in (s.get("format_issues") or [])]
         danger_hints += [{"skill": s.get("name"), "hint": h,
+                          "recommendation": {
+                              "zh": "人工核对这条命令的来源；不可信"
+                                    "就删除该技能或该行，可信也建议"
+                                    "固定版本/校验和，不要管道直跑"
+                                    "远程脚本。",
+                              "en": "Review where this command comes "
+                                    "from; if untrusted, remove the "
+                                    "skill or the line; if trusted, "
+                                    "pin a version/checksum instead "
+                                    "of piping remote scripts."},
                           "note": "dangerous-pattern hint only, NOT a "
                                   "security audit; use Cisco "
                                   "skill-scanner / NVIDIA SkillSpector "
                                   "for real scanning"}
                          for h in (s.get("danger_hints") or [])]
+    hard_n = len(pairs["hard"])
+    suspect_n = len(pairs["suspect"])
+    if hard_n:
+        verdict = {"level": "conflict",
+                   "zh": f"有冲突：{hard_n} 组硬冲突需处理"
+                         + (f"，另 {suspect_n} 组疑似待确认"
+                            if suspect_n else "") + "。",
+                   "en": f"Conflicts found: {hard_n} hard pair(s) "
+                         "to fix"
+                         + (f", {suspect_n} suspect pair(s) to "
+                            "confirm" if suspect_n else "") + "."}
+    elif suspect_n:
+        verdict = {"level": "suspect",
+                   "zh": f"无硬冲突，但有 {suspect_n} 组疑似待人工"
+                         "确认。",
+                   "en": f"No hard conflicts; {suspect_n} suspect "
+                         "pair(s) need manual confirmation."}
+    else:
+        verdict = {"level": "ok",
+                   "zh": "无冲突：未发现硬冲突或疑似抢触发。",
+                   "en": "No conflicts: no hard or suspect trigger "
+                         "collisions found."}
+    next_steps, seen_rec = [], set()
+    for tier in ("hard", "suspect"):
+        for entry in pairs[tier]:
+            rec = entry["recommendation"]
+            if rec["zh"] not in seen_rec:
+                seen_rec.add(rec["zh"])
+                next_steps.append(rec)
     return {
+        "verdict": verdict,
+        "next_steps": next_steps,
         "total": len(enriched),
         "classified": len(classified),
         "coverage": (len(classified) / len(enriched)) if enriched else 0.0,
@@ -640,12 +994,27 @@ PROJECT_ROOTS = [
 
 def discover_roots(home=None, cwd=None, include_project=True):
     """Candidate skill roots with existence flags. Order is discovery
-    order only; it does NOT assert any runtime's load priority."""
+    order only; it does NOT assert any runtime's load priority.
+    DSH user roots follow the host: $DSH_HOME/skills and
+    $DSH_AGENTS_HOME/skills override ~/.dsh/skills / ~/.agents/skills
+    (verified against @deepseek-ai/dsh-skill-filesystem 0.3.0-rc.2);
+    an explicit `home` argument wins over the environment (tests)."""
+    explicit_home = home is not None
     home = home or os.path.expanduser("~")
     cwd = cwd or os.getcwd()
     out, seen = [], set()
-    cands = [(label, os.path.join(home, p[2:]))
-             for label, p in DEFAULT_ROOTS]
+    cands = []
+    for label, p in DEFAULT_ROOTS:
+        if not explicit_home and label == "dsh" \
+                and os.environ.get("DSH_HOME"):
+            cands.append((label, os.path.join(
+                os.environ["DSH_HOME"], "skills")))
+        elif not explicit_home and label == "agents" \
+                and os.environ.get("DSH_AGENTS_HOME"):
+            cands.append((label, os.path.join(
+                os.environ["DSH_AGENTS_HOME"], "skills")))
+        else:
+            cands.append((label, os.path.join(home, p[2:])))
     if include_project:
         cands += [(label, os.path.join(cwd, p)) for label, p in PROJECT_ROOTS]
     for label, path in cands:
@@ -712,12 +1081,22 @@ TIER_LABEL = {"hard": "硬冲突 hard", "suspect": "疑似 suspect (候选清单
 
 def render(result, issues, fmt, explain):
     if fmt == "json":
-        return json.dumps({**result, "issues": issues},
+        enriched_issues = [{**i,
+                            "recommendation":
+                                _issue_recommendation(i)}
+                           for i in issues]
+        return json.dumps({**result, "issues": enriched_issues},
                           ensure_ascii=False, indent=2)
     md = fmt == "markdown"
     h = (lambda t: f"## {t}") if md else (lambda t: f"== {t} ==")
-    lines = [f"skills: {result['total']}, classified: "
-             f"{result['classified']} ({result['coverage']:.0%} coverage)"]
+    lines = []
+    verdict = result.get("verdict") or {}
+    if verdict:
+        lines.append(f"结论 verdict: {verdict.get('zh', '')} "
+                     f"{verdict.get('en', '')}")
+    lines.append(f"skills: {result['total']}, classified: "
+                 f"{result['classified']} "
+                 f"({result['coverage']:.0%} coverage)")
     for w in result.get("rules_warnings") or []:
         lines.append(f"warning: {w}")
     for tier in ("hard", "suspect", "compatible"):
@@ -730,18 +1109,30 @@ def render(result, issues, fmt, explain):
                     lines.append(f"    · {r}")
                 if p.get("suggestion"):
                     lines.append(f"    → {p['suggestion']}")
+            rec = p.get("recommendation") or {}
+            if tier != "compatible" and rec:
+                lines.append(f"    推荐操作: {rec.get('zh', '')}")
+                lines.append(f"    Action: {rec.get('en', '')}")
     checks = result.get("checks") or {}
     if checks.get("shadowing"):
         lines += ["", h(f"shadowing 同名遮蔽 ({len(checks['shadowing'])})")]
         for s in checks["shadowing"]:
             lines.append(f"- {s['name']}: {s['sources']}")
             lines.append(f"    · {s['note']}")
+            rec = s.get("recommendation") or {}
+            if rec:
+                lines.append(f"    推荐操作: {rec.get('zh', '')}")
+                lines.append(f"    Action: {rec.get('en', '')}")
     if checks.get("near_duplicates"):
         lines += ["", h("near-duplicates 近重复 "
                         f"({len(checks['near_duplicates'])})")]
         for s in checks["near_duplicates"]:
             lines.append(f"- {s['a']} <-> {s['b']} "
                          f"(jaccard {s['description_jaccard']})")
+            rec = s.get("recommendation") or {}
+            if rec:
+                lines.append(f"    推荐操作: {rec.get('zh', '')}")
+                lines.append(f"    Action: {rec.get('en', '')}")
     budget = checks.get("budget") or {}
     if budget:
         lines += ["", h("budget 集合预算"),
@@ -751,6 +1142,10 @@ def render(result, issues, fmt, explain):
                   + ("  OVER BUDGET" if budget["over_budget"] else "")]
         for i in budget.get("long_descriptions") or []:
             lines.append(f"- {i['skill']}: {i['issue']}")
+        if budget.get("recommendation"):
+            rec = budget["recommendation"]
+            lines.append(f"    推荐操作: {rec['zh']}")
+            lines.append(f"    Action: {rec['en']}")
     for key, title in (("format_issues", "format 基础格式"),
                        ("danger_hints", "danger hints 危险模式提示"
                         " (非安全审计)")):
@@ -759,15 +1154,29 @@ def render(result, issues, fmt, explain):
             for i in checks[key]:
                 lines.append(f"- {i['skill']}: "
                              f"{i.get('issue') or i.get('hint')}")
+                rec = i.get("recommendation") or {}
+                if rec:
+                    lines.append(f"    推荐操作: {rec.get('zh', '')}")
+                    lines.append(f"    Action: {rec.get('en', '')}")
     if result.get("suppressed"):
         lines += ["", f"suppressed by ignore: {len(result['suppressed'])}"]
     if result["unclassified"]:
         lines += ["", h(f"unclassified ({len(result['unclassified'])})"),
-                  ", ".join(result["unclassified"])]
+                  ", ".join(result["unclassified"]),
+                  "    推荐操作: 给这些技能补 description 写清触发"
+                  "（做什么 + Use when 什么请求），否则无法判断冲突，"
+                  "宿主也只能靠名字猜。",
+                  "    Action: add a description stating the "
+                  "trigger (what it does + Use when which requests); "
+                  "without it conflicts cannot be judged and the "
+                  "host can only guess from the name."]
     if issues:
         lines += ["", h(f"issues ({len(issues)})")]
         for i in issues:
             lines.append(f"- {i['skill']}: {i['issue']}")
+            rec = _issue_recommendation(i)
+            lines.append(f"    推荐操作: {rec['zh']}")
+            lines.append(f"    Action: {rec['en']}")
     return "\n".join(lines)
 
 

@@ -23,9 +23,10 @@ Exit codes: 0 = no hard clash, 1 = hard clash, 2 = input error.
 
 ## How to report results
 
-- **hard** pairs are trustworthy: present them as real collisions and
-  offer the boundary sentence from `--explain` output
-  ("Use when …; do NOT use for … — use <sibling> instead").
+- Start from the report's verdict line, then present each finding
+  with its recommended action (keep which / remove which / split
+  triggers / ignore line) — the report carries these bilingually.
+- **hard** pairs are trustworthy: present them as real collisions.
 - **suspect** pairs are a candidate list (~60% real on holdout), NOT
   verdicts: present them as "worth a look", never as conflicts.
 - **compatible** pairs need no action.
